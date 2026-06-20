@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Dashboard</h2>
+    <span class="text-muted">{{ today.strftime('%d %b %Y') }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
+            <div>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_sales) }}</div>
+                <div class="stat-label">Total Sales</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-cash-coin"></i></div>
+            <div>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_received) }}</div>
+                <div class="stat-label">Payments Received</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="stat-value">{{ "%.2f"|format(stats.outstanding) }}</div>
+                <div class="stat-label">Outstanding</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-arrow-return-left"></i></div>
+            <div>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_returns) }}</div>
+                <div class="stat-label">Sales Returns</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="mini-card"><span>Customers</span><strong>{{ stats.total_customers }}</strong></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="mini-card"><span>Suppliers</span><strong>{{ stats.total_suppliers }}</strong></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="mini-card"><span>Items</span><strong>{{ stats.total_items }}</strong></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="mini-card"><span>Purchases</span><strong>{{ "%.2f"|format(stats.total_purchases) }}</strong></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Sales</span>
+                <a href="{{ url_for('sales.list_sales') }}" class="small">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Invoice</th><th>Customer</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for sale in recent_sales %}
+                        <tr>
+                            <td><a href="{{ url_for('sales.view_sale', sale_id=sale.id) }}">{{ sale.invoice_no }}</a></td>
+                            <td>{{ sale.customer.name }}</td>
+                            <td class="text-end">{{ "%.2f"|format(sale.total) }}</td>
+                            <td><span class="badge status-{{ sale.status }}">{{ sale.status }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No sales yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Low Stock Items</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Item</th><th>SKU</th><th class="text-end">Qty</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for item in low_stock %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.sku or '-' }}</td>
+                            <td class="text-end">{{ item.stock_qty }}</td>
+                            <td><span class="badge bg-warning-subtle text-warning">{{ item.stock_status }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">All items well stocked.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

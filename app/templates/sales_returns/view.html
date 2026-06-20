@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ sales_return.return_no }} - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Sales Return {{ sales_return.return_no }}</h2>
+    <a href="{{ url_for('sales_returns.list_returns') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Returned Items</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Tax %</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                        {% for li in sales_return.items %}
+                        <tr>
+                            <td>{{ li.item.name }}</td>
+                            <td class="text-end">{{ li.quantity }}</td>
+                            <td class="text-end">{{ "%.2f"|format(li.unit_price) }}</td>
+                            <td class="text-end">{{ "%.1f"|format(li.tax_rate) }}</td>
+                            <td class="text-end">{{ "%.2f"|format(li.line_total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end">{{ "%.2f"|format(sales_return.subtotal) }}</td></tr>
+                        <tr><td colspan="4" class="text-end">Tax</td><td class="text-end">{{ "%.2f"|format(sales_return.tax_total) }}</td></tr>
+                        <tr><td colspan="4" class="text-end fw-bold">Total</td><td class="text-end fw-bold">{{ "%.2f"|format(sales_return.total) }}</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <dl class="detail-list">
+                <dt>Invoice</dt><dd><a href="{{ url_for('sales.view_sale', sale_id=sales_return.sale.id) }}">{{ sales_return.sale.invoice_no }}</a></dd>
+                <dt>Customer</dt><dd>{{ sales_return.sale.customer.name }}</dd>
+                <dt>Date</dt><dd>{{ sales_return.date.strftime('%d %b %Y') }}</dd>
+                <dt>Reason</dt><dd>{{ sales_return.reason or '-' }}</dd>
+                <dt>Total</dt><dd class="fw-bold">{{ "%.2f"|format(sales_return.total) }}</dd>
+            </dl>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

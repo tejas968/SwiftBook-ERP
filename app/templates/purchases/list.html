@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Purchases - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Purchases</h2>
+    <a href="{{ url_for('purchases.create_purchase') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Purchase</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Bill No</th><th>Supplier</th><th>Date</th><th class="text-end">Total</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for p in purchases %}
+                <tr>
+                    <td><a href="{{ url_for('purchases.view_purchase', purchase_id=p.id) }}">{{ p.bill_no }}</a></td>
+                    <td>{{ p.supplier.name }}</td>
+                    <td>{{ p.date.strftime('%d %b %Y') }}</td>
+                    <td class="text-end">{{ "%.2f"|format(p.total) }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('purchases.view_purchase', purchase_id=p.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                        <form method="post" action="{{ url_for('purchases.delete_purchase', purchase_id=p.id) }}" class="d-inline" onsubmit="return confirm('Delete this purchase? Stock will be adjusted.');">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No purchases yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
