@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Suppliers - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Suppliers</h2>
+    <a href="{{ url_for('suppliers.create_supplier') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Supplier</a>
+</div>
+<form class="search-bar" method="get">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name, email or phone...">
+    <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+</form>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>GSTIN</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for s in suppliers %}
+                <tr>
+                    <td><a href="{{ url_for('suppliers.view_supplier', supplier_id=s.id) }}">{{ s.name }}</a></td>
+                    <td>{{ s.email or '-' }}</td>
+                    <td>{{ s.phone or '-' }}</td>
+                    <td>{{ s.gstin or '-' }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('suppliers.edit_supplier', supplier_id=s.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <form method="post" action="{{ url_for('suppliers.delete_supplier', supplier_id=s.id) }}" class="d-inline" onsubmit="return confirm('Delete this supplier?');">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No suppliers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

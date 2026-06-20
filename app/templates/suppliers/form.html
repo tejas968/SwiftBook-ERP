@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if supplier else 'New' }} Supplier - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit' if supplier else 'New' }} Supplier</h2>
+    <a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Name *</label>
+                    <input type="text" name="name" class="form-control" value="{{ supplier.name if supplier else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ supplier.email if supplier else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-control" value="{{ supplier.phone if supplier else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">GSTIN</label>
+                    <input type="text" name="gstin" class="form-control" value="{{ supplier.gstin if supplier else '' }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Address</label>
+                    <textarea name="address" class="form-control" rows="2">{{ supplier.address if supplier else '' }}</textarea>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a href="{{ url_for('suppliers.list_suppliers') }}" class="btn btn-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

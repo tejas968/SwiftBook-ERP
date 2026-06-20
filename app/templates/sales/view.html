@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ sale.invoice_no }} - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Invoice {{ sale.invoice_no }} <span class="badge status-{{ sale.status }}">{{ sale.status }}</span></h2>
+    <div>
+        <a href="{{ url_for('payments.create_payment', sale_id=sale.id) }}" class="btn btn-success"><i class="bi bi-cash-coin"></i> Add Payment</a>
+        <a href="{{ url_for('sales_returns.create_return', sale_id=sale.id) }}" class="btn btn-outline-warning"><i class="bi bi-arrow-return-left"></i> Return</a>
+        <a href="{{ url_for('sales.list_sales') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Items</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Tax %</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                        {% for li in sale.items %}
+                        <tr>
+                            <td>{{ li.item.name }}{% if li.returned_qty %} <span class="badge bg-warning-subtle text-warning">{{ li.returned_qty }} returned</span>{% endif %}</td>
+                            <td class="text-end">{{ li.quantity }}</td>
+                            <td class="text-end">{{ "%.2f"|format(li.unit_price) }}</td>
+                            <td class="text-end">{{ "%.1f"|format(li.tax_rate) }}</td>
+                            <td class="text-end">{{ "%.2f"|format(li.line_total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end">{{ "%.2f"|format(sale.subtotal) }}</td></tr>
+                        <tr><td colspan="4" class="text-end">Tax</td><td class="text-end">{{ "%.2f"|format(sale.tax_total) }}</td></tr>
+                        <tr><td colspan="4" class="text-end fw-bold">Total</td><td class="text-end fw-bold">{{ "%.2f"|format(sale.total) }}</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3"><div class="card-body">
+            <dl class="detail-list">
+                <dt>Customer</dt><dd><a href="{{ url_for('customers.view_customer', customer_id=sale.customer.id) }}">{{ sale.customer.name }}</a></dd>
+                <dt>Date</dt><dd>{{ sale.date.strftime('%d %b %Y') }}</dd>
+                <dt>Total</dt><dd>{{ "%.2f"|format(sale.total) }}</dd>
+                <dt>Paid</dt><dd>{{ "%.2f"|format(sale.amount_paid) }}</dd>
+                <dt>Returned</dt><dd>{{ "%.2f"|format(sale.amount_returned) }}</dd>
+                <dt>Balance Due</dt><dd class="fw-bold">{{ "%.2f"|format(sale.balance_due) }}</dd>
+                {% if sale.notes %}<dt>Notes</dt><dd>{{ sale.notes }}</dd>{% endif %}
+            </dl>
+        </div></div>
+        {% if sale.payments %}
+        <div class="card mb-3">
+            <div class="card-header">Payments</div>
+            <ul class="list-group list-group-flush">
+                {% for p in sale.payments %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ p.date.strftime('%d %b') }} · {{ p.method }}</span>
+                    <span>{{ "%.2f"|format(p.amount) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if sale.returns %}
+        <div class="card">
+            <div class="card-header">Returns</div>
+            <ul class="list-group list-group-flush">
+                {% for r in sale.returns %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <a href="{{ url_for('sales_returns.view_return', return_id=r.id) }}">{{ r.return_no }}</a>
+                    <span>{{ "%.2f"|format(r.total) }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

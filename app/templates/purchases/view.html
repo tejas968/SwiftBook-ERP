@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ purchase.bill_no }} - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Purchase {{ purchase.bill_no }}</h2>
+    <a href="{{ url_for('purchases.list_purchases') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Items</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Cost</th><th class="text-end">Tax %</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                        {% for li in purchase.items %}
+                        <tr>
+                            <td>{{ li.item.name }}</td>
+                            <td class="text-end">{{ li.quantity }}</td>
+                            <td class="text-end">{{ "%.2f"|format(li.unit_price) }}</td>
+                            <td class="text-end">{{ "%.1f"|format(li.tax_rate) }}</td>
+                            <td class="text-end">{{ "%.2f"|format(li.line_total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end">{{ "%.2f"|format(purchase.subtotal) }}</td></tr>
+                        <tr><td colspan="4" class="text-end">Tax</td><td class="text-end">{{ "%.2f"|format(purchase.tax_total) }}</td></tr>
+                        <tr><td colspan="4" class="text-end fw-bold">Total</td><td class="text-end fw-bold">{{ "%.2f"|format(purchase.total) }}</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <dl class="detail-list">
+                <dt>Supplier</dt><dd><a href="{{ url_for('suppliers.view_supplier', supplier_id=purchase.supplier.id) }}">{{ purchase.supplier.name }}</a></dd>
+                <dt>Date</dt><dd>{{ purchase.date.strftime('%d %b %Y') }}</dd>
+                <dt>Total</dt><dd class="fw-bold">{{ "%.2f"|format(purchase.total) }}</dd>
+                {% if purchase.notes %}<dt>Notes</dt><dd>{{ purchase.notes }}</dd>{% endif %}
+            </dl>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

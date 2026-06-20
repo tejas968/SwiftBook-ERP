@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}New Sales Return - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>New Sales Return</h2>
+    <a href="{{ url_for('sales_returns.list_returns') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label">Select Invoice *</label>
+                <select name="sale_id" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Select an invoice --</option>
+                    {% for s in sales %}
+                    <option value="{{ s.id }}" {% if sale and sale.id == s.id %}selected{% endif %}>{{ s.invoice_no }} — {{ s.customer.name }} ({{ "%.2f"|format(s.total) }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary">Load Invoice</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if sale %}
+<form method="post" action="{{ url_for('sales_returns.create_return', sale_id=sale.id) }}">
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Return Date</label>
+                    <input type="date" name="date" class="form-control" value="{{ sale.date.isoformat() }}">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Reason</label>
+                    <input type="text" name="reason" class="form-control" placeholder="e.g. Damaged goods">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Returnable Items from {{ sale.invoice_no }}</div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Item</th><th class="text-end">Sold Qty</th><th class="text-end">Already Returned</th><th class="text-end">Returnable</th><th class="text-end">Unit Price</th><th style="width:140px">Return Qty</th></tr></thead>
+                <tbody>
+                    {% for li in sale.items %}
+                    <tr>
+                        <td>{{ li.item.name }}</td>
+                        <td class="text-end">{{ li.quantity }}</td>
+                        <td class="text-end">{{ li.returned_qty }}</td>
+                        <td class="text-end">{{ li.returnable_qty }}</td>
+                        <td class="text-end">{{ "%.2f"|format(li.unit_price) }}</td>
+                        <td>
+                            <input type="number" name="return_qty_{{ li.id }}" class="form-control form-control-sm"
+                                   min="0" max="{{ li.returnable_qty }}" value="0" {% if li.returnable_qty == 0 %}disabled{% endif %}>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Create Return</button>
+        <a href="{{ url_for('sales_returns.list_returns') }}" class="btn btn-link">Cancel</a>
+    </div>
+</form>
+{% endif %}
+{% endblock %}

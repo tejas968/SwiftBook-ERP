@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sales - {{ company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Sales Invoices</h2>
+    <a href="{{ url_for('sales.create_sale') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Invoice</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th class="text-end">Total</th><th class="text-end">Balance</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for s in sales %}
+                <tr>
+                    <td><a href="{{ url_for('sales.view_sale', sale_id=s.id) }}">{{ s.invoice_no }}</a></td>
+                    <td>{{ s.customer.name }}</td>
+                    <td>{{ s.date.strftime('%d %b %Y') }}</td>
+                    <td class="text-end">{{ "%.2f"|format(s.total) }}</td>
+                    <td class="text-end">{{ "%.2f"|format(s.balance_due) }}</td>
+                    <td><span class="badge status-{{ s.status }}">{{ s.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('sales.view_sale', sale_id=s.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                        <form method="post" action="{{ url_for('sales.delete_sale', sale_id=s.id) }}" class="d-inline" onsubmit="return confirm('Delete this invoice? Stock will be restored.');">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No invoices yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
